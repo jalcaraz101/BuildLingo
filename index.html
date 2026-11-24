@@ -2048,8 +2048,9 @@ function glossaryInterpret(input,from,to){
 function openInterpreter(el){
  const languages={en:'English',es:'Español',pt:'Português',fr:'Français',...addedLanguages};
  const options=Object.entries(languages).map(([code,name])=>'<option value="'+code+'">'+name+'</option>').join('');
- el.innerHTML='<div class="toolbar"><label>From <select id="intFrom"><option value="auto">Auto-detect</option>'+options+'</select></label><button id="intSwap" aria-label="Swap languages">⇄ Swap</button><label>To <select id="intTo">'+options+'</select></label></div><label for="intText">Speak one turn or type a message</label><textarea id="intText" rows="3"></textarea><div class="toolbar"><button id="intMic">Speak</button><button id="intTranslate" class="primary">Translate</button></div><p id="intStatus" role="status"></p><section aria-label="Translation"><p id="intOutput" dir="auto" aria-live="polite"></p><button id="intRead" disabled>Read aloud</button></section>';
+ el.innerHTML='<div class="toolbar"><label>From <select id="intFrom"><option value="auto">Auto-detect</option>'+options+'</select></label><button id="intSwap" aria-label="Swap languages">⇄ Swap</button><label>To <select id="intTo">'+options+'</select></label></div><label for="intText">Speak one turn or type a message</label><textarea id="intText" rows="3"></textarea><div class="toolbar"><button id="intMic">Speak</button><button id="intTranslate" class="primary">Translate</button><button id="intGoogleTranslate" type="button" hidden>Open in Google Translate</button></div><p id="intStatus" role="status"></p><section aria-label="Translation"><p id="intOutput" dir="auto" aria-live="polite"></p><button id="intRead" disabled>Read aloud</button></section>';
  const from=$('intFrom'),to=$('intTo'),input=$('intText'),output=$('intOutput'),mic=$('intMic'),status=$('intStatus'),read=$('intRead');
+ const googleTranslate=$('intGoogleTranslate');
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  from.value='auto';
  to.value=language()==='en'?'es':language();
@@ -2077,8 +2078,22 @@ function openInterpreter(el){
   if(recorder){const previous=recorder;recorder=null;previous.abort()}
   mic.textContent='Speak';
  }
+ function showGoogleTranslate(message, source, notice){
+  const googleLanguage=code=>code==='zh'?'zh-CN':code;
+  const url=new URL('https://translate.google.com/');
+  url.search=new URLSearchParams({
+   sl:googleLanguage(source||'auto'),
+   tl:googleLanguage(to.value),
+   text:message,
+   op:'translate'
+  });
+  googleTranslate.onclick=()=>window.open(url.href,'_blank','noopener,noreferrer');
+  googleTranslate.hidden=false;
+  status.textContent=notice;
+ }
  function invalidate(){
   clearTimeout(timer);revision++;stopMic();output.textContent='';read.disabled=true;
+  googleTranslate.hidden=true;googleTranslate.onclick=null;
   window.speechSynthesis?.cancel();
  }
  function reset(){
@@ -2114,9 +2129,9 @@ function openInterpreter(el){
      if(!active())return;
      const best=matches[0],code=best?.detectedLanguage?.split('-')[0];
      if(best?.confidence>=0.75 && best.confidence-(matches[1]?.confidence||0)>=0.15 && Object.hasOwn(languages,code))sourceCode=code;
-    }catch(e){if(!active())return;if(e.name==='NotAllowedError'){status.textContent='Click Translate to enable browser language detection, or select From.';return}}
+    }catch(e){if(!active())return;if(e.name==='NotAllowedError'){showGoogleTranslate(message,'auto','Tap Translate to enable browser language detection, select From, or open this message in Google Translate.');return}}
    }
-   if(!sourceCode){status.textContent='Language unclear. Add more words or select From to translate this message.';return}
+   if(!sourceCode){showGoogleTranslate(message,'auto','Select From or open this message in Google Translate to detect the language.');return}
    lastDetected=sourceCode;updateMicHint();detectedLabel='Detected '+languages[sourceCode]+'. ';
   }
   if(sourceCode===to.value){output.lang=sourceCode;output.textContent=message;read.disabled=!window.speechSynthesis;status.textContent=detectedLabel+'Already in the target language.';return}
@@ -2124,20 +2139,20 @@ function openInterpreter(el){
   if(modelPair!==pairKey){model?.destroy?.();model=null;modelPair=pairKey}
   let result=glossaryInterpret(message,sourceCode,to.value),source='BuildLingo dictionary match.';
   if(!result){
-   if(!window.Translator){status.textContent=detectedLabel+'No exact glossary match. Free-form translation is unavailable in this browser.';return}
+   if(!window.Translator){showGoogleTranslate(message,sourceCode,detectedLabel+'No glossary match. Open this message in Google Translate for a full translation.');return}
    try{
     if(!model){
      const pair={sourceLanguage:sourceCode,targetLanguage:to.value};
      const availability=await window.Translator.availability(pair);
      if(!active())return;
-     if(availability==='unavailable'){status.textContent='This browser does not support free-form translation for this language pair.';return}
+     if(availability==='unavailable'){showGoogleTranslate(message,sourceCode,'This language pair is unavailable in your browser. Open this message in Google Translate.');return}
      status.textContent=availability==='available'?'Preparing translation…':'Preparing browser language pack…';
      const created=await window.Translator.create({...pair,monitor(m){m.addEventListener('downloadprogress',e=>{if(active())status.textContent='Downloading language pack: '+Math.round(100*e.loaded)+'%'})}});
      if(!active()){created.destroy?.();return}
      model=created;
     }
     status.textContent='Translating…';result=await model.translate(message);source='Browser translation.';
-   }catch(e){if(active())status.textContent=e.name==='NotAllowedError'?'Click Translate to enable the language pack, or open the HTML directly in a supported browser.':'Translation unavailable. Try again or enter an exact glossary term.';return}
+   }catch(e){if(active())showGoogleTranslate(message,sourceCode,e.name==='NotAllowedError'?'Tap Translate to enable the language pack, or open this message in Google Translate.':'Browser translation is unavailable. Open this message in Google Translate.');return}
   }
   if(!active())return;
   output.lang=to.value;output.textContent=result;status.textContent=detectedLabel+source;read.disabled=!window.speechSynthesis;
@@ -2202,7 +2217,7 @@ function showBuildLingoHelp(el){
      <li>Choose the target language under <strong>To</strong>. Leave <strong>From</strong> on <strong>Auto-detect</strong> or choose the language yourself.</li>
      <li>Type a message or tap <strong>Speak</strong> for one turn. Use <strong>Read aloud</strong> to play the result or <strong>Swap</strong> for the other speaker’s turn.</li>
     </ol>
-    <p>Microphone input and free-form translation depend on your browser. If speech comes through in the wrong language, select the speaker’s language under <strong>From</strong>. When browser translation is unavailable, try an exact dictionary term or phrase.</p>
+    <p>Microphone input and free-form translation depend on your browser. If speech comes through in the wrong language, select the speaker’s language under <strong>From</strong>. When BuildLingo can’t translate a message, tap <strong>Open in Google Translate</strong> to send your message and selected languages to Google Translate in a new tab.</p>
     <button type="button" class="pagerButton" data-help-view="interpreter">Open Live Interpreter</button>
    </details>
    <details>
