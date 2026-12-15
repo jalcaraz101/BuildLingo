@@ -6,6 +6,19 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#211f1f">
 <meta name="apple-mobile-web-app-title" content="BuildLingo">
+<style>
+.interpreter-mic-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.interpreter-mic-row .interpreter-speak{width:100%;min-height:52px;padding:8px;font-size:1rem;white-space:normal}
+.interpreter-voice{display:flex;align-items:center;gap:8px;min-height:44px}
+.interpreter-voice[hidden]{display:none}
+.interpreter-languages label{display:flex;align-items:center;gap:6px}
+.interpreter-languages select{min-height:44px}
+.interpreter-type{margin-top:16px}
+.interpreter-type summary{min-height:44px;line-height:44px;cursor:pointer}
+.interpreter-type #intText{font-size:16px}
+#intTranscript{overflow-wrap:anywhere;margin:12px 0;color:var(--muted)}
+#intFallback .pagerButton{display:inline-block;line-height:1.5}
+</style>
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>BuildLingo CITF | Multilingual Construction Dictionary</title><meta name="author" content="Javier Alcaraz"><style>
 :root{--bg:#0b1220;--panel:#121e30;--panel2:#18283e;--line:#2a3a50;--text:#edf5ff;--muted:#9eb0c6;--accent:#fbbf24;--blue:#38bdf8;--green:#34d399}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial}button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{padding:26px 18px;background:#101a2a;border-right:1px solid var(--line)}.brand{font-size:23px;font-weight:850;letter-spacing:-.7px}.brand span{color:var(--accent)}.tag{font-size:11px;letter-spacing:2px;color:var(--muted);margin-top:5px}.side h4{font-size:11px;color:#748ca8;letter-spacing:2px;margin:36px 12px 14px}.nav{display:block;width:100%;text-align:left;border:0;border-radius:12px;padding:12px 14px;margin:5px 0;background:transparent;color:#b4c6db}.nav.active,.nav:hover{background:#23344c;color:white}.sidefoot{margin-top:36px;padding:16px;background:#1c2b40;border-radius:14px;font-size:12px;color:#b4c6db;line-height:1.7}.main{padding:30px clamp(18px,4vw,65px);max-width:1650px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.eyebrow{font-size:12px;color:var(--blue);letter-spacing:2px;font-weight:800}h1{font-size:clamp(29px,4vw,49px);line-height:1.1;margin:13px 0}h1 em{font-style:normal;color:var(--accent)}.lead{color:var(--muted);max-width:680px;line-height:1.6}.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:24px}.heroText{width:100%;padding:30px;background:linear-gradient(130deg,#203a58,#142337);border:1px solid #36516c;border-radius:22px}.heroArt{border-radius:22px;overflow:hidden;background:linear-gradient(130deg,#25415b,#0d1726);position:relative;min-height:260px}.heroArt svg{width:100%;height:100%;position:absolute;inset:0}.searchbox{display:flex;align-items:center;gap:10px;background:#f6f9fc;border-radius:14px;padding:6px 7px 6px 16px;margin-top:26px;color:#1b3047}.searchbox input{background:transparent;flex:1;min-width:0;border:0;outline:0;padding:11px 0;color:#17283b}.searchbox button,.primary{border:0;background:var(--accent);color:#1d2733;font-weight:800;border-radius:10px;padding:12px 18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:22px 0}.stat,.card,.toolbar,.resource{background:var(--panel);border:1px solid var(--line);border-radius:17px}.stat{padding:18px}.stat strong{display:block;font-size:28px}.stat small{color:var(--muted)}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 16px}.sectionhead h2{margin:0;font-size:23px}.toolbar{padding:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar select,.toolbar button{background:#203149;color:var(--text);border:1px solid #344961;border-radius:9px;padding:10px}.toolbar button.on{background:var(--accent);color:#1b2734}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}.card{overflow:hidden;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-3px);border-color:#5c7997}.illustration{height:132px;background:linear-gradient(135deg,#233e5b,#142337);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.illustration svg{width:100%;height:100%}.pill{position:absolute;left:13px;top:12px;background:#0c1828c9;border:1px solid #ffffff25;padding:5px 9px;border-radius:8px;font-size:10px;letter-spacing:.5px}.cardbody{padding:17px}.en{font-weight:800;font-size:21px}.es{color:var(--accent);font-weight:750;font-size:18px;margin-top:6px}.alternate{font-size:12px;color:#b7c8dc;margin-top:5px;min-height:17px}.definition{color:var(--muted);font-size:13px;line-height:1.55;min-height:60px;margin-top:13px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.actions button{border:1px solid #3a5069;background:#22354d;color:#e8f3ff;border-radius:9px;padding:8px 10px;font-size:12px}.actions button:hover{border-color:var(--accent)}.resource{padding:20px;margin-top:20px;line-height:1.7}.resource a{color:#70d0ff}.empty{text-align:center;padding:65px 15px;color:var(--muted)}.muted{color:var(--muted)}.small{font-size:12px}.footer{padding:32px 0;color:#748ca8;font-size:12px}.hidden{display:none!important}.toast{position:fixed;bottom:20px;right:20px;background:#294967;padding:13px 18px;border-radius:12px;display:none;z-index:3}.fav{color:var(--accent)!important} @media(max-width:900px){.shell{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:17px}.side h4,.sidefoot{display:none}.navwrap{display:flex;overflow:auto}.nav{white-space:nowrap;width:auto}.main{padding:20px}.hero{grid-template-columns:1fr}.heroArt{min-height:180px}.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.heroText{padding:20px}.searchbox button{padding:12px}}
 .citf-brand{margin-top:24px;padding:10px;border-radius:13px;background:white}.citf-brand img{display:block;width:100%;height:auto;object-fit:contain}.illustration svg{position:relative}.top{justify-content:flex-end}.top .eyebrow{margin-right:auto}#swapLang,.practice-language-switch{background:#243b54;color:#fff;border:1px solid #5b7690}.photo-note{font-size:12px;color:var(--muted);margin-top:8px}@media(max-width:900px){.citf-brand{max-width:260px}}
@@ -2873,11 +2886,38 @@ function glossaryInterpret(input,from,to){
 function openInterpreter(el){
  const languages={en:'English',es:'Español',pt:'Português',fr:'Français',...addedLanguages};
  const options=Object.entries(languages).map(([code,name])=>'<option value="'+code+'">'+name+'</option>').join('');
- el.innerHTML='<div class="toolbar"><label>From <select id="intFrom"><option value="auto">Auto-detect</option>'+options+'</select></label><button id="intSwap" aria-label="Swap languages">Swap</button><label>To <select id="intTo">'+options+'</select></label></div><label for="intText">Speak one turn or type a message</label><textarea id="intText" rows="3"></textarea><div class="toolbar"><button type="button" id="intMic"><span id="intMicLabel">Speak</span></button><button id="intTranslate" class="primary">Translate</button></div><p id="intStatus" role="status"></p><p id="intFallback" class="resource" hidden><a id="intGoogle" class="pagerButton" target="_blank" rel="noopener noreferrer">Open Google Translate</a> <span>Opens in a new tab. Paste or speak your message there.</span></p><section aria-label="Translation"><p id="intOutput" dir="auto" aria-live="polite"></p><button id="intRead" disabled>Read aloud</button></section>';
+ const platform=navigator.userAgent||'';
+ const appleMobile=/iPhone|iPad|iPod/i.test(platform)||(/Macintosh/i.test(platform)&&navigator.maxTouchPoints>1);
+ const mobile=appleMobile||/Android/i.test(platform)||navigator.userAgentData?.mobile===true;
+ const micMarkup='<button type="button" id="intMic" class="primary interpreter-speak"><span id="intMicLabel">Speak</span></button>';
+ const textMarkup='<label for="intText">Message</label><textarea id="intText" rows="3" dir="auto"></textarea><button type="button" id="intTranslate" class="pagerButton">Translate</button>';
+ el.innerHTML=`
+  <div class="toolbar interpreter-languages">
+   <label>From <select id="intFrom"><option value="auto">Auto-detect</option>${options}</select></label>
+   <button type="button" id="intSwap" aria-label="Swap languages">Swap</button>
+   <label>To <select id="intTo">${options}</select></label>
+  </div>
+  ${mobile?`<div class="interpreter-mic-row">${micMarkup}<button type="button" id="intReverse" class="primary interpreter-speak"><span id="intReverseLabel">Reply</span></button></div>`:`${textMarkup}<div class="toolbar">${micMarkup}</div>`}
+  <p id="intStatus" role="status"></p>
+  <p id="intTranscript" dir="auto" hidden></p>
+  <section aria-label="Translation">
+   <p id="intOutput" dir="auto" aria-live="polite"></p>
+   <button type="button" id="intRead" class="pagerButton" disabled>Read aloud</button>
+   ${mobile?'<label id="intVoiceOption" class="interpreter-voice"><input type="checkbox" id="intAutoRead" checked> Read translations aloud</label>':''}
+  </section>
+  <p id="intFallback" class="resource" hidden>
+   <a id="intGoogle" class="pagerButton" target="_blank" rel="noopener noreferrer">Open Google Translate</a>
+   <span id="intGoogleHint"></span>
+  </p>
+  ${mobile?`<details id="intType" class="interpreter-type"><summary>Type instead</summary>${textMarkup}</details>`:''}`;
  const from=$('intFrom'),to=$('intTo'),input=$('intText'),output=$('intOutput'),mic=$('intMic'),micLabel=$('intMicLabel'),status=$('intStatus'),read=$('intRead');
- const fallback=$('intFallback'),google=$('intGoogle');
+ const fallback=$('intFallback'),google=$('intGoogle'),googleHint=$('intGoogleHint');
+ const typeMode=$('intType'),transcriptView=$('intTranscript');
+ const reverseMic=$('intReverse'),reverseLabel=$('intReverseLabel'),autoRead=$('intAutoRead');
+ for(const button of [$('intTranslate'),read])button.style.minHeight='44px';
+ if(mobile){read.hidden=true;$('intVoiceOption').hidden=!window.speechSynthesis}
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- from.value='auto';
+ from.value=mobile?'en':'auto';
  to.value=language()==='en'?'es':language();
  let recorder=null,model=null,modelPair='',detector=null,timer,lastDetected='',revision=0,closed=false;
 
@@ -2891,16 +2931,38 @@ function openInterpreter(el){
  if(Object.hasOwn(languages,prefs.to))to.value=prefs.to;
  if(prefs.from==='auto'||Object.hasOwn(languages,prefs.from))from.value=prefs.from;
 
- let running=false, interrupted=false, permission=null, interacted=false;
+ let running=false, finishingTurn=false, interrupted=false, permission=null, interacted=false, turnPair=null;
+ const turnSource=()=>turnPair?.source||from.value;
+ const turnTarget=()=>turnPair?.target||to.value;
+ const replyTarget=()=>from.value==='auto'?lastDetected:from.value;
  labelMic();
  function labelMic(){
-  micLabel.textContent=running?'Stop listening':'Speak';
+  if(!mobile){
+   micLabel.textContent=running?'Stop listening':'Speak';
+   return;
+  }
+  const turnLabel=finishingTurn?'Finishing…':'Finish turn';
+  const reversing=Boolean(turnPair?.reverse);
+  micLabel.textContent=running&&!reversing?turnLabel:from.value==='auto'?'Speak · Auto-detect':'Speak · '+languages[from.value];
+  reverseLabel.textContent=running&&reversing?turnLabel:'Reply · '+languages[to.value];
+  mic.disabled=finishingTurn||(running&&reversing);
+  reverseMic.disabled=finishingTurn||(running&&!reversing)||!replyTarget()||replyTarget()===to.value;
  }
- function offerGoogle(message,source=from.value){
+ function offerGoogle(message,source=turnSource()){
   const url=new URL('https://translate.google.com/');
   url.searchParams.set('sl',source==='zh'?'zh-CN':source);
-  url.searchParams.set('tl',to.value==='zh'?'zh-CN':to.value);
+  const target=turnTarget();
+  url.searchParams.set('tl',target==='zh'?'zh-CN':target);
   url.searchParams.set('op','translate');
+  const text=input.value;
+  if(!text.trim()){
+   googleHint.textContent='Opens in a new tab with your selected languages.';
+  }else if(text.length>5000){
+   googleHint.textContent='This message is too long to open in one piece. Copy it and paste smaller sections in Google Translate.';
+  }else{
+   url.searchParams.set('text',text);
+   googleHint.textContent='Opens in a new tab and sends this message to Google Translate.';
+  }
   google.href=url.href;
   fallback.hidden=false;
   status.textContent=message+' You can also open Google Translate.';
@@ -2917,34 +2979,42 @@ function openInterpreter(el){
  function updateMicHint(){
   if(Recognition)mic.title=from.value==='auto'?'Dictation starts in '+(lastDetected?languages[lastDetected]:(navigator.language||'the browser language'))+'. Select From if the transcript is incorrect.':'Dictate in '+languages[from.value];
   $('intSwap').disabled=from.value==='auto'&&(!lastDetected||lastDetected===to.value);
+  labelMic();
  }
  updateMicHint();
- const ready=()=>window.Translator?'Ready.':'Exact BuildLingo terms and phrases are available on this browser.';
+ const ready=()=>mobile?'Tap the speaker’s language.':window.Translator?'Ready.':'Exact BuildLingo terms and phrases are available on this browser.';
  status.textContent=ready();
- const keyboardHint='Use your device’s dictation in the message box if available, or type your message.';
- if(!Recognition){mic.title=keyboardHint;status.textContent=keyboardHint}
+ const keyboardHint=mobile?'Open Type instead to enter a message or use your keyboard microphone.':'Use your device’s dictation in the message box if available, or type your message.';
+ if(!Recognition){mic.title=keyboardHint;offerGoogle('Microphone access is unavailable in this browser. '+keyboardHint)}
 
- if(Recognition){const note=document.createElement('small');note.textContent='Auto-detect reads the transcript. Dictation starts in the browser language, then uses the last detected language. Choose From if dictation mishears you. Your browser may process audio through its speech service. Choose ongoing microphone access in the browser prompt to reuse permission. Stop listening turns off automatic restart.';mic.parentElement.after(note)}
+ if(Recognition&&!mobile){
+  const note=document.createElement('small');
+  note.textContent='Auto-detect reads the transcript. Dictation starts in the browser language, then uses the last detected language. Choose From if dictation mishears you. Your browser may process audio through its speech service. Choose ongoing microphone access in the browser prompt to reuse permission. Stop listening turns off automatic restart.';
+  mic.parentElement.after(note);
+ }
  function stopMic(){
   if(recorder){const previous=recorder;recorder=null;previous.abort()}
+  finishingTurn=false;
   labelMic();
  }
  function invalidate(keepConversation=false){
   if(keepConversation!==true){releaseMic();running=false;interrupted=false}
   clearTimeout(timer);revision++;stopMic();output.textContent='';read.disabled=true;
-  fallback.hidden=true;google.removeAttribute('href');
+  fallback.hidden=true;google.removeAttribute('href');googleHint.textContent='';
+  if(mobile)read.hidden=true;
   window.speechSynthesis?.cancel();
  }
  function reset(){
-  invalidate();model?.destroy?.();model=null;input.value='';status.textContent=ready();
+  turnPair=null;invalidate();model?.destroy?.();model=null;input.value='';transcriptView.hidden=true;status.textContent=ready();
  }
  function refreshInput(){
   invalidate();status.textContent=ready();updateMicHint();
-  if(input.value.trim())timer=setTimeout(interpret,650);
+  transcriptView.hidden=true;
+  if(!mobile&&input.value.trim())timer=setTimeout(interpret,650);
  }
- from.onchange=()=>{if(to.value===from.value)to.value=from.value==='en'?'es':'en';refreshInput()};
- to.onchange=()=>{if(to.value===from.value)from.value='auto';refreshInput()};
- $('intSwap').onclick=()=>{const a=from.value==='auto'?lastDetected:from.value;if(!a)return;from.value=to.value;to.value=a;reset();updateMicHint();input.focus()};
+ from.onchange=()=>{turnPair=null;if(to.value===from.value)to.value=from.value==='en'?'es':'en';refreshInput()};
+ to.onchange=()=>{turnPair=null;if(to.value===from.value)from.value='auto';refreshInput()};
+ $('intSwap').onclick=()=>{const a=from.value==='auto'?lastDetected:from.value;if(!a)return;from.value=to.value;to.value=a;reset();updateMicHint();if(mobile)mic.focus();else input.focus()};
  input.oninput=refreshInput;
  input.oncompositionstart=invalidate;
  input.oncompositionend=refreshInput;
@@ -2953,7 +3023,8 @@ function openInterpreter(el){
   invalidate(autoTurn===true);
   const token=revision,message=input.value.trim(),active=()=>!closed&&token===revision;
   if(!message){status.textContent='Speak or type a message first.';return}
-  let sourceCode=from.value,detectedLabel='';
+  const targetCode=turnTarget();
+  let sourceCode=turnSource(),detectedLabel='';
   if(sourceCode==='auto'){
    const candidates=termLanguages.get(normalizeGlossaryPhrase(message));
    sourceCode=candidates?.size===1?[...candidates][0]:'';
@@ -2973,15 +3044,15 @@ function openInterpreter(el){
    if(!sourceCode){offerGoogle('Language unclear. Add more words or select From to translate this message.');return}
    lastDetected=sourceCode;updateMicHint();detectedLabel='Detected '+languages[sourceCode]+'. ';
   }
-  if(sourceCode===to.value){output.lang=sourceCode;output.textContent=message;read.disabled=!window.speechSynthesis;status.textContent=detectedLabel+'Already in the target language.';return sourceCode}
-  const pairKey=sourceCode+'-'+to.value;
+  if(sourceCode===targetCode){showTranslation(message,sourceCode,detectedLabel+'Already in the target language.');return sourceCode}
+  const pairKey=sourceCode+'-'+targetCode;
   if(modelPair!==pairKey){model?.destroy?.();model=null;modelPair=pairKey}
-  let result=glossaryInterpret(message,sourceCode,to.value),source='BuildLingo dictionary match.';
+  let result=glossaryInterpret(message,sourceCode,targetCode),source='BuildLingo dictionary match.';
   if(!result){
    if(!window.Translator){offerGoogle(detectedLabel+'This browser can translate exact BuildLingo terms. This message needs free-form translation.',sourceCode);return}
    try{
     if(!model){
-     const pair={sourceLanguage:sourceCode,targetLanguage:to.value};
+     const pair={sourceLanguage:sourceCode,targetLanguage:targetCode};
      const availability=await window.Translator.availability(pair);
      if(!active())return;
      if(availability==='unavailable'){offerGoogle('This browser cannot translate this language pair.',sourceCode);return}
@@ -3000,16 +3071,27 @@ function openInterpreter(el){
   }
   if(!active())return;
   if(!result?.trim()){offerGoogle('No translation was returned. Try again or enter an exact glossary term.',sourceCode);return}
-  output.lang=to.value;output.textContent=result;status.textContent=detectedLabel+source;read.disabled=!window.speechSynthesis;
+  showTranslation(result,targetCode,detectedLabel+source);
   return sourceCode;
+ }
+ function showTranslation(text,target,label){
+  output.lang=target;output.textContent=text;status.textContent=label;
+  read.disabled=!window.speechSynthesis;
+  if(mobile)read.hidden=read.disabled;
+ }
+ async function translateMobileTurn(){
+  const pending=interpret(),token=revision;
+  const source=await pending;
+  if(!closed&&token===revision&&source&&source!==turnTarget()&&autoRead.checked&&window.speechSynthesis){
+   speak(output.textContent,VOICE_LOCALES[output.lang]);
+  }
  }
  $('intTranslate').onclick=()=>{interacted=true;return interpret()};
  function pauseConversation(message){
-  releaseMic();running=false;interrupted=true;labelMic();if(message)status.textContent=message;
+  releaseMic();running=false;finishingTurn=false;interrupted=true;labelMic();if(message)status.textContent=message;
  }
  function updatePermission(){
   if(closed)return;
-  mic.disabled=false;
   if(permission?.state==='denied'){
    stopConversation();remember({resume:false});
    offerGoogle('Microphone blocked. Allow microphone access in your browser’s site settings, or type your message.');
@@ -3021,14 +3103,14 @@ function openInterpreter(el){
    permission=result;permission.onchange=updatePermission;
    if(interacted&&permission.state!=='denied')return;
    updatePermission();
-   if(!interacted&&permission.state==='granted'&&prefs.resume&&!document.hidden){
+   if(!mobile&&!interacted&&permission.state==='granted'&&prefs.resume&&!document.hidden){
     beginListening();
    }
   }).catch(()=>{});
  }
  let micTrack=null;
  const chromeVersion=Number(/(?:Chrome|Chromium)\/(\d+)/.exec(navigator.userAgent)?.[1]||0);
- let useSharedMic=chromeVersion>=135&&!!navigator.mediaDevices?.getUserMedia;
+ let useSharedMic=!mobile&&chromeVersion>=135&&!!navigator.mediaDevices?.getUserMedia;
  function releaseMic(){
   if(micTrack){micTrack.onended=null;micTrack.stop();micTrack=null}
  }
@@ -3058,23 +3140,30 @@ function openInterpreter(el){
   let session;
   try{session=new Recognition()}catch{pauseConversation();offerGoogle(keyboardHint);input.focus();return}
   recorder=session;
-  session.lang=from.value==='auto'?(VOICE_LOCALES[lastDetected]||navigator.language||'en-US'):VOICE_LOCALES[from.value];
+  const source=turnSource();
+  session.lang=source==='auto'?(VOICE_LOCALES[lastDetected]||navigator.language||'en-US'):VOICE_LOCALES[source];
   session.interimResults=true;session.continuous=false;labelMic();status.textContent='Listening…';
   session.onstart=()=>{
    if(recorder!==session)return;
-   remember({resume:running});
-   status.textContent=from.value==='auto'?'Listening…':'Listening in '+languages[from.value]+'…';
+   if(!mobile)remember({resume:running});
+   status.textContent=source==='auto'?'Listening…':'Listening in '+languages[source]+'…';
   };
-  let finalText='';
+  let finalText='',transcript='';
   session.onresult=e=>{
    if(recorder!==session)return;
    const results=Array.from(e.results);
-   input.value=results.map(r=>r[0].transcript).join(' ').trim();
+   transcript=results.map(r=>r[0].transcript).join(' ').trim();
+   input.value=transcript;
+   if(mobile){transcriptView.textContent=transcript;transcriptView.hidden=!transcript}
    finalText=results.filter(r=>r.isFinal).map(r=>r[0].transcript).join(' ').trim();
   };
   session.onerror=e=>{
    if(recorder!==session)return;
-   if(e.error==='no-speech'&&running)return;
+   if(e.error==='no-speech'&&running){
+    if(!mobile)return;
+    recorder=null;session.abort();pauseConversation('No speech was detected. Tap Speak to try again, or use keyboard dictation.');
+    return;
+   }
    recorder=null;session.abort();
    const hints={
     'not-allowed':'Microphone access was denied. Check microphone permissions in your browser and device settings.',
@@ -3087,7 +3176,16 @@ function openInterpreter(el){
   };
   session.onend=async()=>{
    if(recorder!==session)return;
-   recorder=null;labelMic();
+   recorder=null;
+   if(mobile){
+    running=false;finishingTurn=false;labelMic();
+    input.value=finalText||transcript;
+    transcriptView.textContent=input.value;transcriptView.hidden=!input.value;
+    if(input.value){await translateMobileTurn();return}
+    status.textContent='No speech was detected. Tap Speak to try again, or use keyboard dictation.';
+    return;
+   }
+   labelMic();
    if(micTrack)micTrack.enabled=false;
    if(!finalText){if(running&&!document.hidden){const token=revision;setTimeout(()=>{if(!closed&&running&&revision===token&&!recorder)listen()},350)}return}
    input.value=finalText;
@@ -3131,14 +3229,38 @@ function openInterpreter(el){
   });
  }
  input.addEventListener('input',()=>{interacted=true});
- read.onclick=()=>{stopConversation();speak(output.textContent,VOICE_LOCALES[output.lang||to.value])};
- mic.onclick=()=>{
-  if(!Recognition||permission?.state==='denied'){input.focus();offerGoogle((permission?.state==='denied'?'Microphone blocked in site settings. ':'')+keyboardHint);return}
-  if(running){interacted=true;remember({resume:false});stopConversation();return}
-  if(recorder){recorder.stop();return}
-  interacted=true;invalidate();beginListening();
+ read.onclick=()=>{
+  if(!mobile)stopConversation();
+  speak(output.textContent,VOICE_LOCALES[output.lang||to.value]);
  };
- function pageHidden(){if(document.hidden&&(running||recorder))stopConversation()}
+ function tapSpeaker(reverse=false){
+  if(!running){
+   if(reverse&&!replyTarget())return;
+   turnPair=mobile?(reverse?{source:to.value,target:replyTarget(),reverse:true}:{source:from.value,target:to.value}):null;
+  }
+  if(!Recognition||permission?.state==='denied'){
+   if(typeMode)typeMode.open=true;
+   else input.focus();
+   offerGoogle((permission?.state==='denied'?'Microphone blocked in site settings. ':'')+keyboardHint);
+   return;
+  }
+  if(running){
+   interacted=true;
+   if(mobile&&recorder){
+    finishingTurn=true;labelMic();
+    try{recorder.stop()}catch{stopConversation();offerGoogle('The microphone turn could not finish. Tap Speak to try again.')}
+    return;
+   }
+   remember({resume:false});stopConversation();return;
+  }
+  if(recorder){recorder.stop();return}
+  interacted=true;invalidate();
+  if(mobile){input.value='';transcriptView.hidden=true;typeMode.open=false}
+  beginListening();
+ }
+ mic.onclick=()=>tapSpeaker();
+ if(reverseMic)reverseMic.onclick=()=>tapSpeaker(true);
+ function pageHidden(){if(document.hidden&&(running||recorder||finishingTurn))stopConversation()}
  document.addEventListener('visibilitychange',pageHidden);
  closeInterpreter=()=>{closed=true;if(permission)permission.onchange=null;document.removeEventListener('visibilitychange',pageHidden);reset();detector?.destroy?.()};
 }
@@ -3176,9 +3298,9 @@ function showBuildLingoHelp(el){
   `,
   interpreter:`<ol>
      <li>Choose the target language under <strong>To</strong>. Leave <strong>From</strong> on <strong>Auto-detect</strong> or choose the language yourself.</li>
-     <li>Tap <strong>Speak</strong> to listen, translate, and read each turn aloud. The languages swap for the reply. Tap <strong>Stop listening</strong> to end. You can also type a message. Use <strong>Read aloud</strong> to play the result or <strong>Swap</strong> for the other speaker’s turn.</li>
+     <li>On a phone, select both languages and tap the button for whoever is speaking. Tap <strong>Finish turn</strong> if needed. BuildLingo shows the transcript and translation. Leave <strong>Read translations aloud</strong> selected for spoken playback, or tap <strong>Read aloud</strong> to replay. On desktop, tap <strong>Speak</strong> to start automatic turn-taking. You can also type a message.</li>
     </ol>
-    <p>Microphone input and free-form translation depend on your browser. If speech comes through in the wrong language, select the speaker’s language under <strong>From</strong>. If BuildLingo cannot translate your message, tap <strong>Open Google Translate</strong> and paste or speak your message there.</p>
+    <p>Microphone input and free-form translation depend on your browser. If speech comes through in the wrong language, select the speaker’s language under <strong>From</strong>. On a phone, use <strong>Type instead</strong> for typing or keyboard dictation. If BuildLingo cannot translate your message, tap <strong>Open Google Translate</strong> to open it in the browser with the message and languages filled in. For long messages, paste smaller sections directly into Google Translate.</p>
     <button type="button" class="pagerButton" data-help-view="interpreter">Open Live Interpreter</button>
   `,
   trade:`<p>Choose a trade and the number of terms, then tap <strong>Generate</strong>. Use the cards to practice the vocabulary or open a quiz for that trade.</p>
