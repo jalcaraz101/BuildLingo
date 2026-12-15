@@ -7,10 +7,8 @@
 <meta name="theme-color" content="#211f1f">
 <meta name="apple-mobile-web-app-title" content="BuildLingo">
 <style>
-.interpreter-mic-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.interpreter-mic-row .interpreter-speak{width:100%;min-height:52px;padding:8px;font-size:1rem;white-space:normal}
-.interpreter-voice{display:flex;align-items:center;gap:8px;min-height:44px}
-.interpreter-voice[hidden]{display:none}
+.interpreter-mic-row{margin:12px 0}
+.interpreter-mic-row .interpreter-speak{width:100%;min-height:52px;padding:8px;font-size:1.125rem}
 .interpreter-languages label{display:flex;align-items:center;gap:6px}
 .interpreter-languages select{min-height:44px}
 .interpreter-type{margin-top:16px}
@@ -2897,13 +2895,13 @@ function openInterpreter(el){
    <button type="button" id="intSwap" aria-label="Swap languages">Swap</button>
    <label>To <select id="intTo">${options}</select></label>
   </div>
-  ${mobile?`<div class="interpreter-mic-row">${micMarkup}<button type="button" id="intReverse" class="primary interpreter-speak"><span id="intReverseLabel">Reply</span></button></div>`:`${textMarkup}<div class="toolbar">${micMarkup}</div>`}
+  ${mobile?`<div class="interpreter-mic-row">${micMarkup}</div>`:`${textMarkup}<div class="toolbar">${micMarkup}</div>`}
   <p id="intStatus" role="status"></p>
   <p id="intTranscript" dir="auto" hidden></p>
   <section aria-label="Translation">
    <p id="intOutput" dir="auto" aria-live="polite"></p>
    <button type="button" id="intRead" class="pagerButton" disabled>Read aloud</button>
-   ${mobile?'<label id="intVoiceOption" class="interpreter-voice"><input type="checkbox" id="intAutoRead" checked> Read translations aloud</label>':''}
+   ${mobile?'<button type="button" id="intReply" class="pagerButton" hidden>Switch speaker</button>':''}
   </section>
   <p id="intFallback" class="resource" hidden>
    <a id="intGoogle" class="pagerButton" target="_blank" rel="noopener noreferrer">Open Google Translate</a>
@@ -2913,9 +2911,9 @@ function openInterpreter(el){
  const from=$('intFrom'),to=$('intTo'),input=$('intText'),output=$('intOutput'),mic=$('intMic'),micLabel=$('intMicLabel'),status=$('intStatus'),read=$('intRead');
  const fallback=$('intFallback'),google=$('intGoogle'),googleHint=$('intGoogleHint');
  const typeMode=$('intType'),transcriptView=$('intTranscript');
- const reverseMic=$('intReverse'),reverseLabel=$('intReverseLabel'),autoRead=$('intAutoRead');
+ const reply=$('intReply');
  for(const button of [$('intTranslate'),read])button.style.minHeight='44px';
- if(mobile){read.hidden=true;$('intVoiceOption').hidden=!window.speechSynthesis}
+ if(mobile){read.hidden=true;reply.style.minHeight='44px'}
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  from.value=mobile?'en':'auto';
  to.value=language()==='en'?'es':language();
@@ -2931,27 +2929,16 @@ function openInterpreter(el){
  if(Object.hasOwn(languages,prefs.to))to.value=prefs.to;
  if(prefs.from==='auto'||Object.hasOwn(languages,prefs.from))from.value=prefs.from;
 
- let running=false, finishingTurn=false, interrupted=false, permission=null, interacted=false, turnPair=null;
- const turnSource=()=>turnPair?.source||from.value;
- const turnTarget=()=>turnPair?.target||to.value;
- const replyTarget=()=>from.value==='auto'?lastDetected:from.value;
+ let running=false, finishingTurn=false, interrupted=false, permission=null, interacted=false;
  labelMic();
  function labelMic(){
-  if(!mobile){
-   micLabel.textContent=running?'Stop listening':'Speak';
-   return;
-  }
-  const turnLabel=finishingTurn?'Finishing…':'Finish turn';
-  const reversing=Boolean(turnPair?.reverse);
-  micLabel.textContent=running&&!reversing?turnLabel:from.value==='auto'?'Speak · Auto-detect':'Speak · '+languages[from.value];
-  reverseLabel.textContent=running&&reversing?turnLabel:'Reply · '+languages[to.value];
-  mic.disabled=finishingTurn||(running&&reversing);
-  reverseMic.disabled=finishingTurn||(running&&!reversing)||!replyTarget()||replyTarget()===to.value;
+  micLabel.textContent=finishingTurn?'Finishing…':running?(mobile?'Finish turn':'Stop listening'):'Speak';
+  mic.disabled=finishingTurn;
  }
- function offerGoogle(message,source=turnSource()){
+ function offerGoogle(message,source=from.value){
   const url=new URL('https://translate.google.com/');
   url.searchParams.set('sl',source==='zh'?'zh-CN':source);
-  const target=turnTarget();
+  const target=to.value;
   url.searchParams.set('tl',target==='zh'?'zh-CN':target);
   url.searchParams.set('op','translate');
   const text=input.value;
@@ -2979,13 +2966,12 @@ function openInterpreter(el){
  function updateMicHint(){
   if(Recognition)mic.title=from.value==='auto'?'Dictation starts in '+(lastDetected?languages[lastDetected]:(navigator.language||'the browser language'))+'. Select From if the transcript is incorrect.':'Dictate in '+languages[from.value];
   $('intSwap').disabled=from.value==='auto'&&(!lastDetected||lastDetected===to.value);
-  labelMic();
  }
  updateMicHint();
- const ready=()=>mobile?'Tap the speaker’s language.':window.Translator?'Ready.':'Exact BuildLingo terms and phrases are available on this browser.';
+ const ready=()=>mobile?'Tap Speak to start.':window.Translator?'Ready.':'Exact BuildLingo terms and phrases are available on this browser.';
  status.textContent=ready();
  const keyboardHint=mobile?'Open Type instead to enter a message or use your keyboard microphone.':'Use your device’s dictation in the message box if available, or type your message.';
- if(!Recognition){mic.title=keyboardHint;offerGoogle('Microphone access is unavailable in this browser. '+keyboardHint)}
+ if(!Recognition){mic.title=keyboardHint;offerGoogle('The microphone is unavailable in this browser. '+keyboardHint)}
 
  if(Recognition&&!mobile){
   const note=document.createElement('small');
@@ -3001,19 +2987,19 @@ function openInterpreter(el){
   if(keepConversation!==true){releaseMic();running=false;interrupted=false}
   clearTimeout(timer);revision++;stopMic();output.textContent='';read.disabled=true;
   fallback.hidden=true;google.removeAttribute('href');googleHint.textContent='';
-  if(mobile)read.hidden=true;
+  if(mobile){reply.hidden=true;read.hidden=true}
   window.speechSynthesis?.cancel();
  }
  function reset(){
-  turnPair=null;invalidate();model?.destroy?.();model=null;input.value='';transcriptView.hidden=true;status.textContent=ready();
+  invalidate();model?.destroy?.();model=null;input.value='';transcriptView.hidden=true;status.textContent=ready();
  }
  function refreshInput(){
   invalidate();status.textContent=ready();updateMicHint();
   transcriptView.hidden=true;
   if(!mobile&&input.value.trim())timer=setTimeout(interpret,650);
  }
- from.onchange=()=>{turnPair=null;if(to.value===from.value)to.value=from.value==='en'?'es':'en';refreshInput()};
- to.onchange=()=>{turnPair=null;if(to.value===from.value)from.value='auto';refreshInput()};
+ from.onchange=()=>{if(to.value===from.value)to.value=from.value==='en'?'es':'en';refreshInput()};
+ to.onchange=()=>{if(to.value===from.value)from.value='auto';refreshInput()};
  $('intSwap').onclick=()=>{const a=from.value==='auto'?lastDetected:from.value;if(!a)return;from.value=to.value;to.value=a;reset();updateMicHint();if(mobile)mic.focus();else input.focus()};
  input.oninput=refreshInput;
  input.oncompositionstart=invalidate;
@@ -3023,8 +3009,7 @@ function openInterpreter(el){
   invalidate(autoTurn===true);
   const token=revision,message=input.value.trim(),active=()=>!closed&&token===revision;
   if(!message){status.textContent='Speak or type a message first.';return}
-  const targetCode=turnTarget();
-  let sourceCode=turnSource(),detectedLabel='';
+  let sourceCode=from.value,detectedLabel='';
   if(sourceCode==='auto'){
    const candidates=termLanguages.get(normalizeGlossaryPhrase(message));
    sourceCode=candidates?.size===1?[...candidates][0]:'';
@@ -3044,15 +3029,18 @@ function openInterpreter(el){
    if(!sourceCode){offerGoogle('Language unclear. Add more words or select From to translate this message.');return}
    lastDetected=sourceCode;updateMicHint();detectedLabel='Detected '+languages[sourceCode]+'. ';
   }
-  if(sourceCode===targetCode){showTranslation(message,sourceCode,detectedLabel+'Already in the target language.');return sourceCode}
-  const pairKey=sourceCode+'-'+targetCode;
+  if(sourceCode===to.value){
+   showTranslation(message,sourceCode,detectedLabel+'Already in the target language.');
+   return sourceCode;
+  }
+  const pairKey=sourceCode+'-'+to.value;
   if(modelPair!==pairKey){model?.destroy?.();model=null;modelPair=pairKey}
-  let result=glossaryInterpret(message,sourceCode,targetCode),source='BuildLingo dictionary match.';
+  let result=glossaryInterpret(message,sourceCode,to.value),source='BuildLingo dictionary match.';
   if(!result){
    if(!window.Translator){offerGoogle(detectedLabel+'This browser can translate exact BuildLingo terms. This message needs free-form translation.',sourceCode);return}
    try{
     if(!model){
-     const pair={sourceLanguage:sourceCode,targetLanguage:targetCode};
+     const pair={sourceLanguage:sourceCode,targetLanguage:to.value};
      const availability=await window.Translator.availability(pair);
      if(!active())return;
      if(availability==='unavailable'){offerGoogle('This browser cannot translate this language pair.',sourceCode);return}
@@ -3071,7 +3059,7 @@ function openInterpreter(el){
   }
   if(!active())return;
   if(!result?.trim()){offerGoogle('No translation was returned. Try again or enter an exact glossary term.',sourceCode);return}
-  showTranslation(result,targetCode,detectedLabel+source);
+  showTranslation(result,to.value,detectedLabel+source);
   return sourceCode;
  }
  function showTranslation(text,target,label){
@@ -3082,11 +3070,17 @@ function openInterpreter(el){
  async function translateMobileTurn(){
   const pending=interpret(),token=revision;
   const source=await pending;
-  if(!closed&&token===revision&&source&&source!==turnTarget()&&autoRead.checked&&window.speechSynthesis){
-   speak(output.textContent,VOICE_LOCALES[output.lang]);
-  }
+  if(closed||token!==revision||!source||source===to.value)return;
+  const target=to.value;
+  reply.hidden=false;
+  reply.onclick=()=>{
+   from.value=target;to.value=source;input.value='';reply.hidden=true;
+   updateMicHint();remember({from:from.value,to:to.value});
+   status.textContent='Ready for '+languages[target]+'. Tap Speak.';
+   mic.focus();
+  };
  }
- $('intTranslate').onclick=()=>{interacted=true;return interpret()};
+ $('intTranslate').onclick=()=>{interacted=true;return mobile?translateMobileTurn():interpret()};
  function pauseConversation(message){
   releaseMic();running=false;finishingTurn=false;interrupted=true;labelMic();if(message)status.textContent=message;
  }
@@ -3140,13 +3134,12 @@ function openInterpreter(el){
   let session;
   try{session=new Recognition()}catch{pauseConversation();offerGoogle(keyboardHint);input.focus();return}
   recorder=session;
-  const source=turnSource();
-  session.lang=source==='auto'?(VOICE_LOCALES[lastDetected]||navigator.language||'en-US'):VOICE_LOCALES[source];
+  session.lang=from.value==='auto'?(VOICE_LOCALES[lastDetected]||navigator.language||'en-US'):VOICE_LOCALES[from.value];
   session.interimResults=true;session.continuous=false;labelMic();status.textContent='Listening…';
   session.onstart=()=>{
    if(recorder!==session)return;
    if(!mobile)remember({resume:running});
-   status.textContent=source==='auto'?'Listening…':'Listening in '+languages[source]+'…';
+   status.textContent=from.value==='auto'?'Listening…':'Listening in '+languages[from.value]+'…';
   };
   let finalText='',transcript='';
   session.onresult=e=>{
@@ -3229,18 +3222,10 @@ function openInterpreter(el){
   });
  }
  input.addEventListener('input',()=>{interacted=true});
- read.onclick=()=>{
-  if(!mobile)stopConversation();
-  speak(output.textContent,VOICE_LOCALES[output.lang||to.value]);
- };
- function tapSpeaker(reverse=false){
-  if(!running){
-   if(reverse&&!replyTarget())return;
-   turnPair=mobile?(reverse?{source:to.value,target:replyTarget(),reverse:true}:{source:from.value,target:to.value}):null;
-  }
+ read.onclick=()=>{stopConversation();speak(output.textContent,VOICE_LOCALES[output.lang||to.value])};
+ mic.onclick=()=>{
   if(!Recognition||permission?.state==='denied'){
-   if(typeMode)typeMode.open=true;
-   else input.focus();
+   if(typeMode)typeMode.open=true;else input.focus();
    offerGoogle((permission?.state==='denied'?'Microphone blocked in site settings. ':'')+keyboardHint);
    return;
   }
@@ -3257,9 +3242,7 @@ function openInterpreter(el){
   interacted=true;invalidate();
   if(mobile){input.value='';transcriptView.hidden=true;typeMode.open=false}
   beginListening();
- }
- mic.onclick=()=>tapSpeaker();
- if(reverseMic)reverseMic.onclick=()=>tapSpeaker(true);
+ };
  function pageHidden(){if(document.hidden&&(running||recorder||finishingTurn))stopConversation()}
  document.addEventListener('visibilitychange',pageHidden);
  closeInterpreter=()=>{closed=true;if(permission)permission.onchange=null;document.removeEventListener('visibilitychange',pageHidden);reset();detector?.destroy?.()};
@@ -3298,7 +3281,7 @@ function showBuildLingoHelp(el){
   `,
   interpreter:`<ol>
      <li>Choose the target language under <strong>To</strong>. Leave <strong>From</strong> on <strong>Auto-detect</strong> or choose the language yourself.</li>
-     <li>On a phone, select both languages and tap the button for whoever is speaking. Tap <strong>Finish turn</strong> if needed. BuildLingo shows the transcript and translation. Leave <strong>Read translations aloud</strong> selected for spoken playback, or tap <strong>Read aloud</strong> to replay. On desktop, tap <strong>Speak</strong> to start automatic turn-taking. You can also type a message.</li>
+     <li>On a phone, select the languages and tap <strong>Speak</strong>. Tap <strong>Finish turn</strong> if needed. Use <strong>Read aloud</strong> to hear the translation or <strong>Switch speaker</strong> before the other person replies. On desktop, tap <strong>Speak</strong> to start automatic turn-taking. You can also type a message.</li>
     </ol>
     <p>Microphone input and free-form translation depend on your browser. If speech comes through in the wrong language, select the speaker’s language under <strong>From</strong>. On a phone, use <strong>Type instead</strong> for typing or keyboard dictation. If BuildLingo cannot translate your message, tap <strong>Open Google Translate</strong> to open it in the browser with the message and languages filled in. For long messages, paste smaller sections directly into Google Translate.</p>
     <button type="button" class="pagerButton" data-help-view="interpreter">Open Live Interpreter</button>
