@@ -1,0 +1,54 @@
+# Production-like stack for one machine. Copy .env.example to .env first, then:
+#   docker compose up --build
+x-app: &app
+  build: .
+  image: buildlingo:local
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://buildlingo:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/buildlingo
+    REDIS_URL: redis://redis:6379/0
+  volumes: ["media:/app/backend/media"]
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: buildlingo
+      POSTGRES_DB: buildlingo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U buildlingo"]
+      interval: 5s
+      retries: 12
+  redis:
+    image: valkey/valkey:8-alpine
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      retries: 12
+  migrate:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py import_legacy_content --if-empty"
+  web:
+    <<: *app
+    ports: ["${WEB_PORT:-8080}:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  worker:
+    <<: *app
+    command: celery -A config worker --loglevel INFO --concurrency 2
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  beat:
+    <<: *app
+    command: celery -A config beat --loglevel INFO --schedule /tmp/celerybeat
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  postgres:
+  media:

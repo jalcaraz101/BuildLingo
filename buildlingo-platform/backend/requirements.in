@@ -1,0 +1,23 @@
+# Direct production dependencies. Regenerate the lock with:
+#   uv pip compile requirements.in -o requirements.txt --generate-hashes --universal --python-version 3.12
+boto3
+brotli
+celery
+ctranslate2
+dj-database-url
+django>=5.2,<5.3
+django-cors-headers
+django-filter
+django-storages
+djangorestframework
+drf-spectacular
+gunicorn
+pillow
+psycopg[binary]
+py3langid
+redis
+sacremoses
+sentencepiece<0.2.3  # 0.2.3 has no ready-made build for Intel Macs
+sentry-sdk
+subword-nmt
+whitenoise

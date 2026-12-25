@@ -1,0 +1,75 @@
+# GitHub only runs workflows from the repository root. This file takes effect when
+# buildlingo-platform becomes its own repository, or when it is moved to the root .github folder
+# (then prefix each working-directory with buildlingo-platform/). It never deploys anything.
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: buildlingo, POSTGRES_PASSWORD: ci-only, POSTGRES_DB: buildlingo }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env: { DATABASE_URL: "postgres://buildlingo:ci-only@localhost:5432/buildlingo" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements*.txt }
+      - run: pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+      - run: ruff check . && ruff format --check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: pytest -n auto --cov=apps --cov-report=term
+      # CVE-2026-137940 (Pillow) had no fix on 2026-12-24 and is unreachable here: it needs ImageMath,
+      # which the app never calls. Remove the exception once a fixed release exists.
+      - run: pipx run pip-audit --require-hashes --disable-pip -r requirements.txt --ignore-vuln CVE-2026-137940
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev
+
+  e2e:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only
+      BASE_URL: http://localhost:8080
+      E2E_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Write a throwaway environment file
+        run: |
+          sed -e "s|^DJANGO_SECRET_KEY=.*|DJANGO_SECRET_KEY=$(openssl rand -hex 40)|" \
+              -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=ci-only|" .env.example > .env
+      - run: docker compose up --build --detach --wait web || (docker compose logs; exit 1)
+      - run: docker compose exec -T -e DJANGO_SETTINGS_MODULE=config.settings.development web python manage.py seed_demo
+      - run: npm ci && npx playwright install --with-deps chromium && npx playwright test
+        working-directory: tests/e2e
+
+  infrastructure:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: infrastructure/aws } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check && terraform init -backend=false && terraform validate
