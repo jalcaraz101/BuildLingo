@@ -1,0 +1,14 @@
+# Used when this folder is the root of the Heroku app's repository. See DEPLOYMENT_GUIDE.md.
+build:
+  docker:
+    web: Dockerfile
+release:
+  image: web
+  command:
+    - python manage.py migrate --noinput && python manage.py import_legacy_content --if-empty
+run:
+  web: gunicorn config.wsgi -c gunicorn.conf.py
+  worker:
+    image: web
+    command:
+      - celery -A config worker --beat --schedule /tmp/celerybeat --loglevel INFO --concurrency 2

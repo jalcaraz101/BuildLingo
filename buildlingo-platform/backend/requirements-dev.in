@@ -1,0 +1,7 @@
+-c requirements.txt
+locust
+pytest
+pytest-cov
+pytest-django
+pytest-xdist
+ruff
